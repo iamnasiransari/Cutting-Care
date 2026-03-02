@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cutting and Care - Professional Barbershop</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <header>
+    <nav>
+      <div class="logo">
+        <i class="fas fa-cut"></i>
+        <span>Cutting & Care</span>
+      </div>
+      <ul id="main-nav" class="nav-links">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#appointment">Book Now</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#contact">Contact</a></li>
+        <li><a href="user.html"><i class="fas fa-calendar-check"></i> My Appointments</a></li>
+        <li><a href="admin.html" class="admin-link"><i class="fas fa-user-shield"></i> Admin</a></li>
+      </ul>
+      <button class="hamburger" aria-controls="main-nav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+      <div class="hero-content">
+        <h1>Welcome to Cutting and Care</h1>
+        <p class="tagline">Your Style, Our Passion</p>
+        <p class="description">Experience premium grooming services with expert barbers dedicated to making you look your best.</p>
+        <a href="#appointment" class="cta-button">Book Appointment</a>
+      </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="services">
+      <h2>Our Services</h2>
+      <div class="services-grid">
+        <div class="service-card">
+          <i class="fas fa-cut"></i>
+          <h3>Hair Cutting</h3>
+          <p>Professional haircuts tailored to your style and preference</p>
+          <span class="price">Rs250</span>
+        </div>
+        <div class="service-card">
+          <i class="fas fa-user-tie"></i>
+          <h3>Beard Trimming</h3>
+          <p>Expert beard shaping and grooming for the perfect look</p>
+          <span class="price">Rs150</span>
+        </div>
+        <div class="service-card">
+          <i class="fas fa-spa"></i>
+          <h3>Hair + Beard Combo</h3>
+          <p>Complete grooming package for hair and beard</p>
+          <span class="price">Rs350</span>
+        </div>
+        <div class="service-card">
+          <i class="fas fa-magic"></i>
+          <h3>Hair Styling</h3>
+          <p>Professional styling for special occasions</p>
+          <span class="price">Rs200</span>
+        </div>
+      </div>
+    </section>
+      <!-- barbers cutting slide section -->
+      <div id="carousel" class="carousel" style="overflow:hidden; max-width:100%; height:420px; position:relative;">
+        <div class="carousel-track" style="display:flex; height:100%; transition:transform 0.6s ease-in-out; will-change:transform;">
+          <img src="image1.jpg" class="carousel-slide" style="flex:0 0 100%; width:100%; height:100%; object-fit:cover;" alt="Barber at work, close-up of haircut" loading="eager">
+          <img src="image2.jpg" class="carousel-slide" style="flex:0 0 100%; width:100%; height:100%; object-fit:cover;" alt="Barber trimming a seated male client's hair in a clean modern barbershop" loading="eager">
+          <img src="image3.jpg" class="carousel-slide" style="flex:0 0 100%; width:100%; height:100%; object-fit:cover;" alt="Barbershop interior with styling station" loading="eager">
+          <img src="image4.jpg" class="carousel-slide" style="flex:0 0 100%; width:100%; height:100%; object-fit:cover;" alt="Finished haircut, client smiling" loading="eager">
+        </div>
+
+        <!-- slide controls -->
+        
+        <button type="button" class="carousel-prev" aria-label="Previous" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);z-index:2;background:rgba(0,0,0,.4);color:#fff;border:none;padding:8px;border-radius:4px;cursor:pointer;">‹</button>
+        <button type="button" class="carousel-next" aria-label="Next" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);z-index:2;background:rgba(0,0,0,.4);color:#fff;border:none;padding:8px;border-radius:4px;cursor:pointer;">›</button>
+       
+
+        <script>
+          (function(){
+            const carousel = document.getElementById('carousel');
+            if (!carousel) return;
+            const track = carousel.querySelector('.carousel-track');
+            const slides = Array.from(track.children);
+            if (slides.length === 0) return;
+
+            let index = 0;
+            const total = slides.length;
+            let timer = null;
+            const intervalMs = 5000;
+
+            // ensure slides are sized correctly if container resizes
+            function update() {
+              // no-op needed because flex + 100% handles sizing; kept for future extension
+            }
+
+            function moveTo(i) {
+              track.style.transform = `translateX(-${i * 100}%)`;
+            }
+
+            function start() {
+              stop();
+              timer = setInterval(() => {
+                index = (index + 1) % total;
+                moveTo(index);
+              }, intervalMs);
+            }
+
+            function stop() {
+              if (timer) { clearInterval(timer); timer = null; }
+            }
+
+            // Pause on hover for better UX
+            carousel.addEventListener('mouseenter', stop);
+            carousel.addEventListener('mouseleave', start);
+            window.addEventListener('resize', update);
+
+            // Optional keyboard nav
+            carousel.setAttribute('tabindex', '0');
+            carousel.addEventListener('keydown', (e) => {
+              if (e.key === 'ArrowLeft') {
+                index = (index - 1 + total) % total;
+                moveTo(index);
+              } else if (e.key === 'ArrowRight') {
+                index = (index + 1) % total;
+                moveTo(index);
+              }
+            });
+
+            // Prev/Next button controls
+            const prevBtn = carousel.querySelector('.carousel-prev');
+            const nextBtn = carousel.querySelector('.carousel-next');
+
+            if (prevBtn) {
+              prevBtn.addEventListener('click', () => {
+                stop();
+                index = (index - 1 + total) % total;
+                moveTo(index);
+                start();
+              });
+            }
+            if (nextBtn) {
+              nextBtn.addEventListener('click', () => {
+                stop();
+                index = (index + 1) % total;
+                moveTo(index);
+                start();
+              });
+            }
+
+            // start autoplay
+            start();
+          })();
+        </script>
+      </div>
+
+    <!-- Appointment Booking Section -->
+    <section id="appointment" class="appointment">
+      <h2>Book Your Appointment</h2>
+      <div class="appointment-container">
+        <form id="appointmentForm">
+          <div class="form-group">
+            <label for="name"><i class="fas fa-user"></i> Full Name</label>
+            <input type="text" id="name" name="name" required placeholder="Enter your name">
+          </div>
+
+          <div class="form-group">
+            <label for="email"><i class="fas fa-envelope"></i> Email</label>
+            <input type="email" id="email" name="email" required placeholder="your.email@example.com">
+          </div>
+
+          <div class="form-group">
+            <label for="phone"><i class="fas fa-phone"></i> Phone Number</label>
+            <input type="tel" id="phone" name="phone" required placeholder="+91 1234567890">
+          </div>
+
+          <div class="form-group">
+            <label for="service"><i class="fas fa-scissors"></i> Select Service</label>
+            <select id="service" name="service" required>
+              <option value="">Choose a service...</option>
+              <option value="Hair Cutting">Hair Cutting - Rs250</option>
+              <option value="Beard Trimming">Beard Trimming - Rs150</option>
+              <option value="Hair + Beard Combo">Hair + Beard Combo - Rs350</option>
+              <option value="Hair Styling">Hair Styling - Rs200</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="date"><i class="fas fa-calendar"></i> Date</label>
+              <input type="date" id="date" name="date" required>
+            </div>
+            <div class="form-group">
+              <label><i class="fas fa-clock"></i> Time</label>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <select id="hour" name="hour" required>
+                  <option value="">Hour</option>
+                  <option value="09">09</option><option value="10">10</option>
+                  <option value="11">11</option><option value="12">12</option>
+                  <option value="01">01</option><option value="02">02</option>
+                  <option value="03">03</option><option value="04">04</option>
+                  <option value="05">05</option><option value="06">06</option>
+                </select>
+                <span style="font-size:1.2rem;">:</span>
+                <select id="minute" name="minute" required>
+                  <option value="">Minute</option>
+                  <option value="00">00</option><option value="15">15</option>
+                  <option value="30">30</option><option value="45">45</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="notes"><i class="fas fa-comment"></i> Additional Notes (Optional)</label>
+            <textarea id="notes" name="notes" rows="4" placeholder="Any special requests or preferences..."></textarea>
+          </div>
+
+          <button type="submit" class="submit-button">
+            <i class="fas fa-check-circle"></i> Confirm Appointment
+          </button>
+        </form>
+
+        <div class="appointment-info">
+          <h3>Why Choose Us?</h3>
+          <ul class="features-list">
+            <li><i class="fas fa-check"></i> Expert Barbers</li>
+            <li><i class="fas fa-check"></i> Premium Products</li>
+            <li><i class="fas fa-check"></i> Clean & Modern Facility</li>
+            <li><i class="fas fa-check"></i> Flexible Scheduling</li>
+            <li><i class="fas fa-check"></i> Affordable Prices</li>
+          </ul>
+
+          <div class="hours">
+            <h4><i class="fas fa-clock"></i> Opening Hours</h4>
+            <p>Monday - Friday: 9:00 AM - 8:00 PM</p>
+            <p>Saturday: 9:00 AM - 6:00 PM</p>
+            <p>Sunday: 10:00 AM - 4:00 PM</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="about">
+      <h2>About Us</h2>
+      <div class="about-content">
+        <p>At Cutting and Care, we believe that grooming is an art. Our team of experienced barbers is dedicated to providing top-notch services that leave you looking and feeling your best.</p>
+        <p>With years of experience and a passion for perfection, we offer a wide range of services from classic cuts to modern styles, all in a welcoming and professional environment.</p>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="contact">
+      <h2>Contact Us</h2>
+      <div class="contact-grid">
+        <div class="contact-item">
+          <i class="fas fa-map-marker-alt"></i>
+          <h3>Address</h3>
+          <p>123, New Mandi <br>Muzaffarnagar, UP 251001</p>
+        </div>
+        <div class="contact-item">
+          <i class="fas fa-phone"></i>
+          <h3>Phone</h3>
+          <p>+91 9548551443</p>
+        </div>
+        <div class="contact-item">
+          <i class="fas fa-envelope"></i>
+          <h3>Gmail</h3>
+          <p>Cuttingandcare@gmail.com</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 Cutting and Care. All rights reserved.</p>
+    <div class="social-links">
+      <a href="#"><i class="fab fa-facebook"></i></a>
+      <a href="#"><i class="fab fa-instagram"></i></a>
+      <a href="#"><i class="fab fa-twitter"></i></a>
+    </div>
+  </footer>
+
+  <!-- Success Modal -->
+  <div id="successModal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <i class="fas fa-check-circle success-icon"></i>
+      <h2>Appointment Confirmed!</h2>
+      <p id="confirmationMessage"></p>
+    </div>
+  </div>
+
+  <script>
+    // Simple Carousel for Cutting Images
+    document.addEventListener('DOMContentLoaded', () => {
+  const images = document.getElementsByClassName('carousel-image');
+  if (!images || images.length === 0) return; // guard
+
+  let currentIndex = 0;
+
+  // ensure initial state: hide all, show first
+  for (let i = 0; i < images.length; i++) images[i].style.display = 'none';
+  images[0].style.display = 'block';
+
+  setInterval(() => {
+    images[currentIndex].style.display = 'none';
+    currentIndex = (currentIndex + 1) % images.length;
+    images[currentIndex].style.display = 'block';
+  }, 5000);
+});
+    // Handle Appointment Form Submission
+    document.getElementById("appointmentForm").addEventListener("submit", function(e){
+      e.preventDefault();
+
+      // Combine hour and minute into time string
+      const hour = document.getElementById("hour").value;
+      const minute = document.getElementById("minute").value;
+      const time = `${hour}:${minute}`;
+
+      const appointment = {
+        name: document.getElementById("name").value,
+        email: document.getElementById("email").value,
+        phone: document.getElementById("phone").value,
+        service: document.getElementById("service").value,
+        date: document.getElementById("date").value,
+        time: time,
+        notes: document.getElementById("notes").value,
+        status: 'upcoming'
+      };
+
+      let allAppointments = JSON.parse(localStorage.getItem("appointments")) || [];
+      allAppointments.push(appointment);
+      localStorage.setItem("appointments", JSON.stringify(allAppointments));
+
+      // Show Success Message
+      document.getElementById("confirmationMessage").innerText =
+        `Your appointment for ${appointment.service} on ${appointment.date} at ${appointment.time} has been saved.`;
+      document.getElementById("successModal").style.display = "block";
+      document.getElementById("appointmentForm").reset();
+    });
+
+    // Close Modal
+    document.querySelector(".close").onclick = function() {
+      document.getElementById("successModal").style.display = "none";
+    };
+    window.onclick = function(event) {
+      if (event.target == document.getElementById("successModal")) {
+        document.getElementById("successModal").style.display = "none";
+      }
+    };
+
+    // Hamburger menu functionality (accessible)
+    const hamburger = document.querySelector('.hamburger');
+    const navLinks = document.querySelector('.nav-links');
+    if (hamburger && navLinks) {
+      hamburger.addEventListener('click', () => {
+        const expanded = hamburger.getAttribute('aria-expanded') === 'true';
+        hamburger.setAttribute('aria-expanded', String(!expanded));
+        hamburger.classList.toggle('active');
+        navLinks.classList.toggle('active');
+      });
+      document.querySelectorAll('.nav-links a').forEach(link => {
+        link.addEventListener('click', () => {
+          hamburger.setAttribute('aria-expanded', 'false');
+          hamburger.classList.remove('active');
+          navLinks.classList.remove('active');
+        });
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - Cutting & Care</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="login-container" id="loginPage">
+    <h2><i class="fas fa-lock"></i> Admin Login</h2>
+  <input type="text" id="username" placeholder="Username" required>
+  <input type="password" id="password" placeholder="Password" required>
+  <button type="button" onclick="login()">Login</button>
+  <p id="loginError" style="color:#d9534f; display:none; margin-top:8px;"></p>
+  <a href="index1.html" class="home-link" onclick="window.location.href='index1.html'; return false;">Home</a>
+  </div>
+
+  <!-- Edit appointment modal -->
+  <div id="editModal" class="modal" style="display:none;">
+    <div class="modal-content">
+  <button class="modal-back" onclick="closeEditModal()">← Back</button>
+  <h3>Edit Appointment</h3>
+      <div class="form-group"><label>Name</label><input id="edit_name" type="text"></div>
+      <div class="form-group"><label>Email</label><input id="edit_email" type="email"></div>
+      <div class="form-group"><label>Phone</label><input id="edit_phone" type="text"></div>
+      <div class="form-group"><label>Service</label><input id="edit_service" type="text"></div>
+      <div class="form-group"><label>Date</label><input id="edit_date" type="date"></div>
+      <div class="form-group"><label>Time</label><input id="edit_time" type="time"></div>
+      <div class="form-group"><label>Notes</label><textarea id="edit_notes"></textarea></div>
+      <div class="form-group"><label>Status</label>
+        <select id="edit_status">
+          <option value="upcoming">Upcoming</option>
+          <option value="completed">Completed</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+      </div>
+      <div style="text-align:right;margin-top:10px;">
+        <button class="btn-cancel" type="button" onclick="closeEditModal()">Cancel</button>
+        <button class="btn-save" type="button" onclick="saveEditedAppointment()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="dashboard" id="dashboardPage" style="display:none;">
+  <h2><i class="fas fa-user-shield"></i> Admin Dashboard</h2>
+  <a href="#" class="logout" onclick="logout(); return false;">Logout</a>
+    <div class="table-wrapper">
+      <table id="appointmentsTable">
+        <thead>
+          <tr>
+            <th>Name</th><th>Email</th><th>Phone</th>
+            <th>Service</th><th>Date</th><th>Time</th><th>Notes</th><th>Status</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Undo snackbar -->
+  <div id="undoSnackbar" class="snackbar" style="display:none;">
+    <span id="undoMessage">Appointment deleted</span>
+    <button id="undoBtn" type="button">Undo</button>
+  </div>
+
+  <script>
+
+  // Simple Admin Login Handler (trim inputs, tolerate case)
+  const ADMIN_USER = 'admin';
+  const ADMIN_PASS = '1234';
+
+  // Undo/restore state for deletions
+  let lastDeleted = null; // { item, index }
+  let lastDeletedTimer = null;
+
+  function showLoginError(msg){
+    const el = document.getElementById('loginError');
+    if(!msg){ el.style.display = 'none'; el.textContent = ''; return; }
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  // Delete appointment by index
+  function deleteAppointment(index){
+    const appointments = JSON.parse(localStorage.getItem('appointments')) || [];
+    if(index < 0 || index >= appointments.length) return;
+    if(!confirm('Delete this appointment?')) return;
+
+    // store last deleted for undo
+    lastDeleted = { item: appointments[index], index };
+
+    // remove item and save
+    appointments.splice(index,1);
+    localStorage.setItem('appointments', JSON.stringify(appointments));
+    loadAppointments();
+
+    // show undo snackbar
+    showUndoSnackbar('Appointment deleted');
+
+    // clear previous timer
+    if(lastDeletedTimer) clearTimeout(lastDeletedTimer);
+    // allow 5 seconds to undo
+    lastDeletedTimer = setTimeout(() => {
+      lastDeleted = null;
+      lastDeletedTimer = null;
+      hideUndoSnackbar();
+    }, 5000);
+  }
+
+  // Edit appointment: open modal and populate fields
+  let currentEditIndex = null;
+  function editAppointment(index){
+    const appointments = JSON.parse(localStorage.getItem('appointments')) || [];
+    const app = appointments[index];
+    if(!app) return;
+    currentEditIndex = index;
+    document.getElementById('edit_name').value = app.name || '';
+    document.getElementById('edit_email').value = app.email || '';
+    document.getElementById('edit_phone').value = app.phone || '';
+    document.getElementById('edit_service').value = app.service || '';
+    document.getElementById('edit_date').value = app.date || '';
+    document.getElementById('edit_time').value = app.time || '';
+    document.getElementById('edit_notes').value = app.notes || '';
+    document.getElementById('edit_status').value = app.status || 'upcoming';
+    document.getElementById('editModal').style.display = 'block';
+  }
+
+  function closeEditModal(){
+    currentEditIndex = null;
+    document.getElementById('editModal').style.display = 'none';
+  }
+
+  function saveEditedAppointment(){
+    if(currentEditIndex === null) return;
+    const appointments = JSON.parse(localStorage.getItem('appointments')) || [];
+    const updated = {
+      name: document.getElementById('edit_name').value.trim(),
+      email: document.getElementById('edit_email').value.trim(),
+      phone: document.getElementById('edit_phone').value.trim(),
+      service: document.getElementById('edit_service').value.trim(),
+      date: document.getElementById('edit_date').value,
+      time: document.getElementById('edit_time').value,
+      notes: document.getElementById('edit_notes').value.trim(),
+      status: document.getElementById('edit_status').value || 'upcoming'
+    };
+    appointments[currentEditIndex] = updated;
+    localStorage.setItem('appointments', JSON.stringify(appointments));
+    closeEditModal();
+    loadAppointments();
+  }
+
+  // Toggle status to completed (or cycle)
+  function toggleStatus(index){
+    const appointments = JSON.parse(localStorage.getItem('appointments')) || [];
+    if(!appointments[index]) return;
+    appointments[index].status = 'completed';
+    localStorage.setItem('appointments', JSON.stringify(appointments));
+    loadAppointments();
+  }
+
+  // Show/hide undo snackbar
+  function showUndoSnackbar(message){
+    const sb = document.getElementById('undoSnackbar');
+    const msg = document.getElementById('undoMessage');
+    if(!sb || !msg) return;
+    msg.textContent = message || 'Deleted';
+    sb.style.display = 'flex';
+    // attach click handler
+    const btn = document.getElementById('undoBtn');
+    if(btn){ btn.onclick = undoDelete; }
+  }
+
+  function hideUndoSnackbar(){
+    const sb = document.getElementById('undoSnackbar');
+    if(sb) sb.style.display = 'none';
+    const btn = document.getElementById('undoBtn');
+    if(btn) btn.onclick = null;
+  }
+
+  function undoDelete(){
+    if(!lastDeleted) return;
+    const appointments = JSON.parse(localStorage.getItem('appointments')) || [];
+    const idx = Math.max(0, Math.min(lastDeleted.index, appointments.length));
+    appointments.splice(idx, 0, lastDeleted.item);
+    localStorage.setItem('appointments', JSON.stringify(appointments));
+    // cancel timer and clear state
+    if(lastDeletedTimer) clearTimeout(lastDeletedTimer);
+    lastDeletedTimer = null;
+    lastDeleted = null;
+    hideUndoSnackbar();
+    loadAppointments();
+  }
+
+  function login() {
+    const user = document.getElementById("username").value || '';
+    const pass = document.getElementById("password").value || '';
+
+    const u = user.trim().toLowerCase();
+    const p = pass.trim();
+
+    if(!u || !p){
+      showLoginError('Please enter username and password.');
+      return;
+    }
+
+    if(u === ADMIN_USER && p === ADMIN_PASS){
+      showLoginError('');
+      document.getElementById("loginPage").style.display = "none";
+      document.getElementById("dashboardPage").style.display = "block";
+      loadAppointments();
+    } else {
+      showLoginError('Invalid username or password.');
+    }
+  }
+
+  function logout(){
+    document.getElementById("dashboardPage").style.display = "none";
+    document.getElementById("loginPage").style.display = "block";
+    // clear fields for next login
+    document.getElementById('username').value = '';
+    document.getElementById('password').value = '';
+    showLoginError('');
+  }
+
+  // allow Enter to submit when focused on username/password
+  document.addEventListener('DOMContentLoaded', function(){
+    const userInput = document.getElementById('username');
+    const passInput = document.getElementById('password');
+    [userInput, passInput].forEach(inp => {
+      if(!inp) return;
+      inp.addEventListener('keydown', function(e){ if(e.key === 'Enter') login(); });
+    });
+  });
+
+  // Load Data from localStorage
+  function loadAppointments(){
+    const tbody = document.querySelector("#appointmentsTable tbody");
+    tbody.innerHTML = "";
+
+    const appointments = JSON.parse(localStorage.getItem("appointments")) || [];
+
+    if(appointments.length === 0){
+      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;">No Appointments Found</td></tr>`;
+      return;
+    }
+
+    appointments.forEach((app, index) => {
+      const status = (app.status || 'upcoming');
+      const statusLabel = status;
+      const row = `<tr>
+        <td>${app.name}</td>
+        <td>${app.email}</td>
+        <td>${app.phone}</td>
+        <td>${app.service}</td>
+        <td>${app.date}</td>
+        <td>${app.time}</td>
+        <td>${app.notes || "-"}</td>
+        <td><span class="status-badge status-${status}">${statusLabel}</span></td>
+        <td class="actions">
+          ${status !== 'completed' ? `<button class="btn-mark" onclick="toggleStatus(${index})">Mark Completed</button>` : ''}
+          <button class="btn-edit" onclick="editAppointment(${index})">Edit</button>
+          <button class="btn-delete" onclick="deleteAppointment(${index})">Delete</button>
+        </td>
+      </tr>`;
+      tbody.innerHTML += row;
+    });
+  }
+  </script>
+</body>
+</html>
